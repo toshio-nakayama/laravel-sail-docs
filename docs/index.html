@@ -1,0 +1,738 @@
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>Laravel + Sail + Breeze(API) + official breeze-next 構築手順</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding: 0.125rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+	border-collapse: collapse;
+}
+
+table {
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	transform: scale(1.5);
+	margin-right: 0.6em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="33220694-c9f4-80a0-a035-c8f24dffa647" class="page sans"><header><h1 class="page-title" dir="auto">Laravel + Sail + Breeze(API) + official breeze-next 構築手順</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><div style="display:contents" dir="auto"><p id="33220694-c9f4-8093-82ca-f3d0c1c9f18e" class="">今回作る構成はこれ。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8097-9388-e016449a8fb8" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">~/projects/demo/
+  backend/   # Laravel + Sail + Breeze(API)
+  frontend/  # official breeze-next (Next.js SPA)</code></pre></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-80a5-b5ab-e1d0b2828f6a" class="bulleted-list"><li style="list-style-type:disc"><code>backend</code> は Laravel API と認証担当</li></ul></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-8015-a240-ca763ed91565" class="bulleted-list"><li style="list-style-type:disc"><code>frontend</code> は Next.js SPA</li></ul></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-8050-a752-c53e68ceec6f" class="bulleted-list"><li style="list-style-type:disc">認証は Sanctum ベース</li></ul></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-8098-85f7-e78674349cd6" class="bulleted-list"><li style="list-style-type:disc">開発環境は WSL2 Ubuntu 24.04 + Docker Desktop</li></ul></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-806a-a5b7-c2b42ac93f41"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-808e-a79c-c8cfe3463045" class="">事前確認</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8082-be74-c3f7ede7420a" class="">まず、WSL Ubuntu 24.04 側で最低限これを確認する。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80a5-996d-ef80e102a169" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">node -v
+npm -v
+docker --version
+docker compose version
+git --version</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8003-846d-cfabf40582d2" class="">確認ポイント:</p></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-80c7-a235-dba52790d0d3" class="bulleted-list"><li style="list-style-type:disc">Node.js は <strong>20.9 以上</strong></li></ul></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-80f3-878f-cd2389dc6c67" class="bulleted-list"><li style="list-style-type:disc">Docker Desktop は起動済み</li></ul></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-805b-a399-c2e41ac2b94c" class="bulleted-list"><li style="list-style-type:disc">WSL から Docker が使える状態</li></ul></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-80ee-b6de-ca58dc7b645f"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8056-b76e-c5868399c170" class="">手順1: 作業ディレクトリを作成</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8040-8367-c75fe3ceef0c" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">mkdir -p ~/projects/demo
+cd ~/projects/demo</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-80e5-bb3e-d46ae5e02b0c"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8075-bf47-cb6fd75b287a" class="">手順2: <code>laravel.build</code> で backend を作成</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80ca-898d-da9c45ecbec7" class="">Laravel + Sail 構成の <code>backend</code> を作成する。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80c1-8fd5-e3f44c27ddf3" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">curl -s &quot;https://laravel.build/backend&quot; | bash</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-803e-9ddb-ddedcf2a008f" class="">作成できたら移動する。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8041-bdf6-d978a2a0e051" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">cd backend</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-809d-a6e7-ef4bd0b6d918"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8001-b1d7-dc02e3109f5e" class="">手順3: Sail を起動</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-801f-bd7b-e874e994ae30" class="">Laravel コンテナを起動する。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8090-bb4f-f0dc63bafba7" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">./vendor/bin/sail up -d</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80f3-811d-d7dcf15088f0" class="">起動確認:</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80f2-b4c0-d4dc56d1337d" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">./vendor/bin/sail ps</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-802d-845a-ffc32e3b4b6d" class="">Laravel の初期画面確認:</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80e7-ad0d-cb28bc863d81" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">http://localhost</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-8010-a3b8-d16992aabba7"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8010-a831-c6f266b0a71f" class="">手順4: Breeze を API モードで導入</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80ac-9c46-e497deb0685e" class="">Laravel 側に Breeze を追加する。</p></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80ae-b5f1-d2103d469a6b" class="">今回は Next.js フロントと組み合わせるので、<strong>API scaffolding</strong> を使う。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80cf-8e51-dc629bd18a1d" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">./vendor/bin/sail composer require laravel/breeze --dev
+./vendor/bin/sail artisan breeze:install api</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-808b-bcf4-ea66635c5fad"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-808b-b317-fea2b0370837" class="">手順5: マイグレーション実行</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-800e-94a8-c6b70a571c27" class="">認証関連テーブルなどを作成する。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8084-baf6-d84e3aac6d8f" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">./vendor/bin/sail artisan migrate</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8001-9206-f2fdf7d6c534" class="">これで backend 側のベースは完成。</p></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-8056-846a-f6c359efdc44"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8059-ad12-c02c2ab6a8ea" class="">手順6: フロントエンド用に <code>breeze-next</code> を取得</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80cb-882f-e558f44c63c0" class="">プロジェクトルートへ戻って、公式 <code>breeze-next</code> を <code>frontend</code> として配置する。</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80f7-8a15-c1c0ece93327" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">cd ~/projects/demo
+git clone https://github.com/laravel/breeze-next.git frontend
+cd frontend
+npm install</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-80f0-8f14-fc2ac2370690"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8076-b3f1-f27eaab0d36b" class="">手順7: <code>frontend/.env.local</code> を作成</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8071-af87-d2ebf3e51438" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">vim .env.local</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8088-b685-e47f1bacc940" class="">内容:</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80e9-bcaa-cfdb1fe0616d" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">NEXT_PUBLIC_BACKEND_URL=http://localhost</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80a8-a5e6-e8787e7f674e" class="">ローカル開発では、<code>localhost</code> に統一するのが安全。</p></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-803b-916b-ed8124d90674"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8069-ab8e-d2c8ecbe962d" class="">手順8: Next.js を起動</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-806e-acbc-ea385e746bfa" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">npm run dev</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80e9-86af-ce5b162b727b" class="">アクセス先:</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8083-a4c0-f059ce9f8879" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">http://localhost:3000</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-8048-9158-e025bf2a5fad"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-80d2-8420-c3a5b99cce13" class="">手順9: 動作確認</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-807c-abac-c3d8370b8de4" class="">この順番で確認すると切り分けしやすい。</p></div><div style="display:contents" dir="auto"><h3 id="33220694-c9f4-8038-a675-f93e3fae24e5" class="">1. Laravel が開くか</h3></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8051-928c-ebf08f2c6df4" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">http://localhost</code></pre></div><div style="display:contents" dir="auto"><h3 id="33220694-c9f4-8002-8bac-f21bb6d86356" class="">2. Next.js が開くか</h3></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-802a-85c0-e4cdc77aeb61" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">http://localhost:3000</code></pre></div><div style="display:contents" dir="auto"><h3 id="33220694-c9f4-801b-95e3-dc8a288e704b" class="">3. ユーザー登録</h3></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8018-b274-fa3cc80db44b" class="">Next.js 側の登録画面からユーザー作成できるか確認する。</p></div><div style="display:contents" dir="auto"><h3 id="33220694-c9f4-8064-b6ae-d0f6a71c2c15" class="">4. ログイン</h3></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-805a-885c-def9adaef9f8" class="">ログイン後にセッション維持されるか確認する。</p></div><div style="display:contents" dir="auto"><h3 id="33220694-c9f4-80fa-9bc4-e6b4ff37be51" class="">5. 認証付きページ</h3></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8018-b730-eb26d8dd2e78" class="">ログインユーザー情報取得や保護ページ遷移ができるか確認する。</p></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-8058-a5d8-d77a446dfbde"/></div><div style="display:contents" dir="auto"><h1 id="33220694-c9f4-80d6-8fe2-c613a23b192d" class="">一気に実行するコマンドまとめ</h1></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-803b-84c9-ff898aacbeca" class="">backend 作成から起動まで</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80b5-bdb8-c8c210f47c4a" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">mkdir -p ~/projects/demo
+cd ~/projects/demo
+
+curl -s &quot;https://laravel.build/backend&quot; | bash
+cd backend
+
+./vendor/bin/sail up -d
+./vendor/bin/sail composer require laravel/breeze --dev
+./vendor/bin/sail artisan breeze:install api
+./vendor/bin/sail artisan migrate</code></pre></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-80c1-9f8a-c19d8417c388" class="">frontend 作成から起動まで</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8099-a0f2-f8b0e30b2ecc" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">cd ~/projects/demo
+git clone https://github.com/laravel/breeze-next.git frontend
+cd frontend
+npm install</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80d2-81e0-f867b9eb612a" class=""><code>frontend/.env.local</code></p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-800d-8036-e86b37b2854f" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">NEXT_PUBLIC_BACKEND_URL=http://localhost</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80ef-a652-d91e2a68acca" class="">起動:</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8014-a407-f2b0c166c3d4" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">npm run dev</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-801a-8b81-dcd9b4e82292"/></div><div style="display:contents" dir="auto"><h1 id="33220694-c9f4-809a-b79a-e49b0d839827" class="">よくあるハマりどころ</h1></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8059-8c2f-e61ea5496671" class="">1. <code>backend</code> と <code>myapp</code> の名前混同</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8055-a705-ca48562dbf90" class="">たとえば最初に</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80ae-b7c3-e731d233a0f0" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">curl -s &quot;https://laravel.build/myapp&quot; | bash</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8044-86a6-ea077d4cfd74" class="">としても動く。</p></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-80d1-a662-f5aba5f23749" class="">ただし今回は</p></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-80d6-948a-eebb4bf4ff03" class="code code-wrap"><code class="language-Plain Text" style="white-space:pre-wrap;word-break:break-all">~/projects/demo/backend
+~/projects/demo/frontend</code></pre></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8011-ae5d-c895a6dedb59" class="">という構成にしたいので、Laravel 側は <code>backend</code> という名前で作る方がわかりやすい。</p></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-80b7-924b-d12ad32b79e5"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-801e-8fc2-d8611f1c2959" class="">2. <code>localhost</code> と <code>127.0.0.1</code> を混在させる</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-802d-a331-c6611033d094" class="">フロントとバックで URL を混ぜると、Cookie や Sanctum 周りで詰まりやすい。</p></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-805c-a21d-c008bd74ed43" class=""><strong>ローカル開発では </strong><code><strong>localhost</strong></code><strong> に統一</strong>するのが安全。</p></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-800c-86e7-dd3c6d277b9c"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-8044-a97a-c537126495d5" class="">3. Docker Desktop が起動していない</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8094-beb6-ef2e00c04741" class="">Sail は Docker ベース。</p></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-803f-8595-d929f38f9c87" class="">Docker Desktop が起動していないと <code>./vendor/bin/sail up</code> が失敗する。</p></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-8053-a9dd-c988e8129ad4"/></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-808d-9c00-c8169cdae7c3" class="">4. Node.js が古い</h2></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8065-800a-e1b3fef852bf" class="">Next.js は Node.js 20.9 以上が必要。</p></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8059-9733-c7e2d9ece2ad" class=""><code>node -v</code> で事前確認しておくと安心。</p></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-8069-92bf-c1701a8f43d1"/></div><div style="display:contents" dir="auto"><h1 id="33220694-c9f4-8072-8db7-ec7b6a75766f" class="">おすすめ運用</h1></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8051-8e58-ff5c8aa135d6" class="">ターミナルを分けると作業しやすい。</p></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-80d2-9070-c8fcddce4865" class="">Laravel 起動用</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-8095-97c0-e28d2beb8b81" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">cd ~/projects/demo/backend
+./vendor/bin/sail up</code></pre></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-80cb-b245-e680e23b6491" class="">Next.js 起動用</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-806c-b162-d1f7d57e9e5b" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">cd ~/projects/demo/frontend
+npm run dev</code></pre></div><div style="display:contents" dir="auto"><h2 id="33220694-c9f4-807d-a4cc-e8c21b7cae47" class="">Laravel コマンド実行用</h2></div><div style="display:contents" dir="auto"><script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" integrity="sha512-7Z9J3l1+EYfeaPKcGXu3MS/7T+w19WtKQY/n+xzmw4hZhJ9tyYmcUS+4QqAlzhicE5LAfMQSF3iFTK9bQdTxXg==" crossorigin="anonymous" referrerPolicy="no-referrer"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" integrity="sha512-tN7Ec6zAFaVSG3TpNAKtk4DOHNpSwKHxxrsiw4GHKESGPs5njn/0sMCUMl2svV4wo4BK/rCP7juYz+zx+l6oeQ==" crossorigin="anonymous" referrerPolicy="no-referrer"/><pre id="33220694-c9f4-804d-a254-dbf9a4713a7a" class="code code-wrap"><code class="language-Bash" style="white-space:pre-wrap;word-break:break-all">cd ~/projects/demo/backend
+./vendor/bin/sail artisan migrate
+./vendor/bin/sail artisan make:controller ProductController --api</code></pre></div><div style="display:contents" dir="auto"><hr id="33220694-c9f4-8085-ab85-f1bc2603bb9c"/></div><div style="display:contents" dir="auto"><h1 id="33220694-c9f4-8038-b190-e12007dc7f5e" class="">補足</h1></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8034-8a6d-dcc77a09820a" class="">今回の構成は、</p></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-801e-b7f8-db67b372cc3b" class="bulleted-list"><li style="list-style-type:disc">Laravel = API / 認証 / DB</li></ul></div><div style="display:contents" dir="auto"><ul id="33220694-c9f4-80ec-afb8-c1a873759f29" class="bulleted-list"><li style="list-style-type:disc">Next.js = UI</li></ul></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8005-a5ff-f813d58bef07" class="">という役割分担がはっきりしていて、かなり扱いやすい。</p></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-808c-9a41-ed9ae814744c" class=""><code>breeze-next</code> は Laravel 公式の Next.js 認証サンプルなので、<strong>Sanctum 認証付き SPA の出発点</strong>として相性がいい。</p></div><div style="display:contents" dir="auto"><p id="33220694-c9f4-8097-8d5a-d18c527ab8cf" class="">次にやるなら、<strong>backend 側の </strong><code><strong>.env</strong></code><strong> と Sanctum / CORS の設定を含めた完全版手順</strong>までまとめるのが実用的。</p></div></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>
